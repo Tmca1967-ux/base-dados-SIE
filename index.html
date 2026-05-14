@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de Dados Interativa — Indicadores SIE 2026–2027</title>
+<style>
+:root {
+  --bg:#f5f7fb; --card:#ffffff; --ink:#14213d; --muted:#5f6c7b; --line:#d9e2ec;
+  --primary:#1f4e79; --primary2:#2f6f9f; --ok:#d9ead3; --bad:#f4cccc; --warn:#fff2cc;
+  --shadow:0 8px 26px rgba(31,78,121,.10);
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+header { background:linear-gradient(135deg,var(--primary),var(--primary2)); color:white; padding:28px 32px; }
+header h1 { margin:0 0 6px; font-size:28px; letter-spacing:.2px; }
+header p { margin:0; opacity:.9; }
+main { padding:24px 32px 60px; max-width:1600px; margin:0 auto; }
+.grid { display:grid; gap:18px; }
+.cards { grid-template-columns:repeat(5,minmax(150px,1fr)); margin-bottom:18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+.kpi .label { color:var(--muted); font-size:13px; margin-bottom:8px; }
+.kpi .value { font-size:28px; font-weight:750; }
+.kpi .sub { color:var(--muted); font-size:12px; margin-top:6px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+input, select, textarea, button { font:inherit; border-radius:10px; border:1px solid var(--line); padding:9px 10px; background:white; }
+textarea { min-height:64px; resize:vertical; }
+button { background:var(--primary); color:white; border-color:var(--primary); cursor:pointer; font-weight:650; }
+button.secondary { background:white; color:var(--primary); }
+button.danger { background:#a61e1e; border-color:#a61e1e; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+section { margin-top:22px; }
+h2 { font-size:20px; margin:0 0 12px; }
+.tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.tab { padding:10px 14px; border:1px solid var(--line); border-radius:999px; background:white; cursor:pointer; color:var(--primary); font-weight:700; }
+.tab.active { background:var(--primary); color:white; border-color:var(--primary); }
+.panel { display:none; }
+.panel.active { display:block; }
+.table-wrap { overflow:auto; border:1px solid var(--line); border-radius:16px; background:white; box-shadow:var(--shadow); }
+table { width:100%; border-collapse:separate; border-spacing:0; min-width:1100px; }
+th, td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; font-size:13px; }
+th { background:#e9f0f7; color:#17324d; position:sticky; top:0; z-index:1; text-align:left; }
+tr:hover td { background:#f8fbfd; }
+.badge { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+.ok { background:var(--ok); color:#245124; }
+.bad { background:var(--bad); color:#7a1c1c; }
+.warn { background:var(--warn); color:#775c00; }
+.neutral { background:#e8e8e8; color:#333; }
+.form-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.form-grid label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--muted); font-weight:650; }
+.form-grid .wide { grid-column:span 2; }
+.form-grid .full { grid-column:1/-1; }
+.result-box { padding:14px; border-radius:14px; background:#eef6fb; border:1px solid #cfe2f3; }
+.details { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+.details div { background:#fbfdff; border:1px solid var(--line); padding:12px; border-radius:12px; }
+.small { font-size:12px; color:var(--muted); }
+footer { color:var(--muted); font-size:12px; margin-top:24px; }
+@media (max-width:1000px) {
+  main { padding:18px; }
+  .cards { grid-template-columns:1fr 1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-grid .wide { grid-column:auto; }
+  .details { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Base de Dados Interativa — Indicadores SIE 2026–2027</h1>
+  <p>Monitorização dos indicadores do Plano de Ação do Grupo de Trabalho dos Sistemas de Informação em Enfermagem.</p>
+</header>
+<main>
+  <div class="grid cards">
+    <div class="card kpi"><div class="label">Indicadores definidos</div><div class="value" id="kpiTotal">0</div><div class="sub">Catálogo técnico</div></div>
+    <div class="card kpi"><div class="label">Medições registadas</div><div class="value" id="kpiMed">0</div><div class="sub">No navegador atual</div></div>
+    <div class="card kpi"><div class="label">Dentro da meta</div><div class="value" id="kpiOk">0</div><div class="sub">Cumprimento</div></div>
+    <div class="card kpi"><div class="label">Fora da meta</div><div class="value" id="kpiBad">0</div><div class="sub">Requer análise</div></div>
+    <div class="card kpi"><div class="label">Taxa de cumprimento</div><div class="value" id="kpiRate">0%</div><div class="sub">Sobre medições avaliáveis</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="tabMed">Registar medição</div>
+    <div class="tab" data-tab="tabDashboard">Dashboard</div>
+    <div class="tab" data-tab="tabCatalogo">Catálogo de indicadores</div>
+    <div class="tab" data-tab="tabDados">Base de medições</div>
+    <div class="tab" data-tab="tabAcoes">Ações corretivas</div>
+  </div>
+
+  <section id="tabMed" class="panel active">
+    <div class="card">
+      <h2>Registo de medição</h2>
+      <form id="measurementForm" class="form-grid">
+        <label class="wide">Indicador
+          <select id="codigo" required></select>
+        </label>
+        <label>Ano
+          <select id="ano"><option>2026</option><option>2027</option></select>
+        </label>
+        <label>Período
+          <select id="periodo"><option>1.º Trimestre</option><option>2.º Trimestre</option><option>3.º Trimestre</option><option>4.º Trimestre</option><option>1.º Semestre</option><option>2.º Semestre</option><option>Anual</option></select>
+        </label>
+        <label>Serviço / contexto
+          <input id="servico" placeholder="Ex.: SU, Medicina, ULS..." />
+        </label>
+        <label>Numerador / valor
+          <input id="numerador" type="number" step="0.01" placeholder="Ex.: 8" />
+        </label>
+        <label>Denominador
+          <input id="denominador" type="number" step="0.01" placeholder="Ex.: 10" />
+        </label>
+        <label>Resultado manual
+          <input id="manual" placeholder="Sim, Não ou valor em pontos" />
+        </label>
+        <label class="wide">Fonte / evidência
+          <input id="fonteEvidencia" placeholder="Ata, relatório, dashboard, grelha de auditoria..." />
+        </label>
+        <label class="full">Observações
+          <textarea id="obs" placeholder="Notas sobre a medição, limitações, contexto ou desvios."></textarea>
+        </label>
+        <div class="full result-box" id="calcPreview">Selecione um indicador para ver a fórmula, meta e cálculo esperado.</div>
+        <div class="full toolbar">
+          <button type="submit">Guardar medição</button>
+          <button type="button" class="secondary" id="clearForm">Limpar formulário</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tabDashboard" class="panel">
+    <div class="card">
+      <h2>Dashboard por campo de intervenção</h2>
+      <div class="table-wrap"><table id="dashTable"></table></div>
+    </div>
+  </section>
+
+  <section id="tabCatalogo" class="panel">
+    <div class="toolbar">
+      <input id="searchCatalogo" placeholder="Pesquisar indicador, campo, responsável..." style="min-width:320px">
+      <select id="filterCampoCatalogo"><option value="">Todos os campos</option></select>
+      <button class="secondary" id="exportCatalogo">Exportar catálogo CSV</button>
+    </div>
+    <div class="table-wrap"><table id="catalogoTable"></table></div>
+  </section>
+
+  <section id="tabDados" class="panel">
+    <div class="toolbar">
+      <input id="searchMed" placeholder="Pesquisar medições..." style="min-width:260px">
+      <select id="filterAno"><option value="">Todos os anos</option><option>2026</option><option>2027</option></select>
+      <select id="filterEstado"><option value="">Todos os estados</option><option>Cumpre</option><option>Não cumpre</option><option>Sem dados</option></select>
+      <button class="secondary" id="exportMed">Exportar medições CSV</button>
+      <button class="danger" id="clearAll">Apagar medições guardadas</button>
+    </div>
+    <div class="table-wrap"><table id="medTable"></table></div>
+  </section>
+
+  <section id="tabAcoes" class="panel">
+    <div class="card">
+      <h2>Ações corretivas sugeridas automaticamente</h2>
+      <p class="small">A lista é gerada a partir das medições classificadas como “Não cumpre”. Deve ser validada pelo Grupo SIE, enfermeiro gestor ou estrutura responsável.</p>
+    </div>
+    <div class="table-wrap"><table id="acoesTable"></table></div>
+  </section>
+
+  <footer>
+    Documento-fonte: Fichas Técnicas dos Indicadores SIE 2026–2027. Os dados ficam guardados localmente no navegador através de localStorage; para partilha institucional, exportar CSV ou importar a estrutura para Excel/Notion.
+  </footer>
+</main>
+
+<script>
+const INDICADORES = [{"codigo": "1.1", "campo": "Governação e Coordenação", "designacao": "Taxa de execução das reuniões do Grupo SIE", "tipo": "Processo", "unidade": "Percentagem", "numerador": "N.º de reuniões realizadas", "denominador": "N.º de reuniões planeadas", "formula": "N.º de reuniões realizadas / N.º de reuniões planeadas × 100", "linha_base": "A apurar em 2026", "meta2026": "≥ 80%", "meta2027": "≥ 85%", "meta2026_num": 0.8, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Plano anual de reuniões, atas e convocatórias", "periodicidade": "Trimestral", "responsavel": "Coordenação do Grupo SIE", "evidencia": "Atas aprovadas e listas de presença", "acao": "Reprogramar reuniões, rever disponibilidade dos elementos e reforçar compromisso institucional."}, {"codigo": "1.2", "campo": "Governação e Coordenação", "designacao": "Constituição formal e atualizada do Grupo SIE", "tipo": "Estrutura", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 31/03/2026", "meta2027": "Atualizada sempre que aplicável", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Despacho, deliberação, nomeação ou documento formal", "periodicidade": "Anual ou sempre que houver alteração", "responsavel": "Direção de Enfermagem", "evidencia": "Documento de nomeação homologado", "acao": "Solicitar formalização ou atualização da composição à Direção de Enfermagem."}, {"codigo": "1.3", "campo": "Governação e Coordenação", "designacao": "Plano anual do Grupo SIE homologado", "tipo": "Estrutura/processo", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 31/03/2026", "meta2027": "Sim, até 31/03/2027", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Plano anual homologado", "periodicidade": "Anual", "responsavel": "Coordenação SIE e Direção de Enfermagem", "evidencia": "Documento aprovado", "acao": "Rever proposta de plano e submeter novamente para aprovação."}, {"codigo": "1.4", "campo": "Governação e Coordenação", "designacao": "Relatório anual de atividade homologado", "tipo": "Resultado", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 31/01/2027", "meta2027": "Sim, até 31/01/2028", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Relatório anual", "periodicidade": "Anual", "responsavel": "Coordenação SIE e Direção de Enfermagem", "evidencia": "Relatório homologado", "acao": "Solicitar contributos em falta e definir prazo extraordinário de conclusão."}, {"codigo": "2.1", "campo": "Normalização e revisão dos dados", "designacao": "Taxa de conformidade documental dos registos de enfermagem", "tipo": "Qualidade", "unidade": "Percentagem", "numerador": "Número de registos conformes", "denominador": "Número total de registos auditados", "formula": "N.º de registos conformes / N.º de registos auditados × 100", "linha_base": "A apurar na primeira auditoria de 2026", "meta2026": "≥ 60%", "meta2027": "≥ 75%", "meta2026_num": 0.6, "meta2027_num": 0.75, "sentido": ">=", "fonte": "Grelha de auditoria aos registos de enfermagem", "periodicidade": "Semestral", "responsavel": "Grupo SIE, PQCE e CQS", "evidencia": "Relatório de auditoria", "acao": "Elaborar plano de melhoria por serviço, com formação dirigida e reauditoria."}, {"codigo": "2.2", "campo": "Normalização e revisão dos dados", "designacao": "Percentagem de normas de intervenção de enfermagem revistas", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de normas revistas", "denominador": "Número de normas previstas para revisão", "formula": "N.º de normas revistas / N.º de normas previstas × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "≥ 90%", "meta2026_num": 0.7, "meta2027_num": 0.9, "sentido": ">=", "fonte": "Plano de revisão documental e normas aprovadas", "periodicidade": "Semestral", "responsavel": "Grupo SIE e CQS", "evidencia": "Normas revistas, validadas e aprovadas", "acao": "Priorizar normas críticas e definir responsáveis por norma."}, {"codigo": "2.3", "campo": "Normalização e revisão dos dados", "designacao": "Percentagem de contextos clínicos com conjunto mínimo de dados definido", "tipo": "Resultado", "unidade": "Percentagem", "numerador": "Número de contextos com conjunto mínimo definido", "denominador": "Número total de contextos clínicos prioritários", "formula": "N.º de contextos com conjunto mínimo definido / N.º de contextos prioritários × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "≥ 90%", "meta2026_num": 0.7, "meta2027_num": 0.9, "sentido": ">=", "fonte": "Documento técnico de conjunto mínimo de dados", "periodicidade": "Semestral", "responsavel": "Grupo SIE, enfermeiros gestores e elos SIE", "evidencia": "Documento aprovado por contexto clínico", "acao": "Redefinir prioridades, envolver os serviços e calendarizar revisão técnica."}, {"codigo": "2.4", "campo": "Normalização e revisão dos dados", "designacao": "Percentagem de contextos clínicos prioritários identificados", "tipo": "Estrutura/processo", "unidade": "Percentagem", "numerador": "Número de contextos prioritários identificados", "denominador": "Número de contextos previstos para análise", "formula": "N.º de contextos prioritários identificados / N.º de contextos previstos para análise × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "100%", "meta2026_num": 0.7, "meta2027_num": 1.0, "sentido": ">=", "fonte": "Relatório diagnóstico, questionário e atas", "periodicidade": "Anual", "responsavel": "Grupo SIE", "evidencia": "Lista de contextos priorizados e critérios de priorização", "acao": "Aplicar matriz de priorização com critérios objetivos: risco, volume, variabilidade, impacto clínico e viabilidade."}, {"codigo": "2.5", "campo": "Normalização e revisão dos dados", "designacao": "Percentagem de parametrizações revistas ou atualizadas", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de parametrizações atualizadas", "denominador": "Número de parametrizações previstas", "formula": "N.º de parametrizações atualizadas / N.º de parametrizações previstas × 100", "linha_base": "A apurar", "meta2026": "≥ 60%", "meta2027": "≥ 85%", "meta2026_num": 0.6, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Registo de parametrizações, pedidos de alteração e validações técnicas", "periodicidade": "Semestral", "responsavel": "Grupo SIE, serviços informáticos e SPMS, quando aplicável", "evidencia": "Registo de alteração validado", "acao": "Repriorizar pedidos, escalar constrangimentos e documentar limitações técnicas."}, {"codigo": "3.1", "campo": "Formação e capacitação", "designacao": "Taxa de participação dos enfermeiros nas ações de formação sobre SIE", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de enfermeiros participantes", "denominador": "Número de enfermeiros previstos", "formula": "N.º de enfermeiros participantes / N.º de enfermeiros previstos × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "≥ 80%", "meta2026_num": 0.7, "meta2027_num": 0.8, "sentido": ">=", "fonte": "Plataforma de formação e folhas de presença", "periodicidade": "Semestral", "responsavel": "DEP e Grupo SIE", "evidencia": "Lista de presenças e relatório de formação", "acao": "Reprogramar sessões, disponibilizar formação em formato misto e envolver enfermeiros gestores."}, {"codigo": "3.2", "campo": "Formação e capacitação", "designacao": "Percentagem de novos enfermeiros com módulo SIE no acolhimento", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de novos enfermeiros com formação SIE", "denominador": "Número total de novos enfermeiros admitidos", "formula": "N.º de novos enfermeiros com formação SIE / N.º de novos enfermeiros admitidos × 100", "linha_base": "A apurar", "meta2026": "≥ 90%", "meta2027": "≥ 95%", "meta2026_num": 0.9, "meta2027_num": 0.95, "sentido": ">=", "fonte": "Plano de acolhimento e registos DEP", "periodicidade": "Trimestral", "responsavel": "DEP e Grupo SIE", "evidencia": "Registo de frequência ou conclusão do módulo", "acao": "Tornar o módulo obrigatório no acolhimento e criar alerta para novos admitidos sem formação."}, {"codigo": "3.3", "campo": "Formação e capacitação", "designacao": "Percentagem de elementos do Grupo SIE com formação avançada", "tipo": "Estrutura/processo", "unidade": "Percentagem", "numerador": "Número de elementos do Grupo SIE formados", "denominador": "Número total de elementos do Grupo SIE", "formula": "N.º de elementos formados / N.º total de elementos do Grupo SIE × 100", "linha_base": "A apurar", "meta2026": "≥ 90%", "meta2027": "100%, salvo substituições recentes", "meta2026_num": 0.9, "meta2027_num": 1.0, "sentido": ">=", "fonte": "Registos de formação", "periodicidade": "Anual", "responsavel": "Direção de Enfermagem, DEP e Coordenação SIE", "evidencia": "Certificados ou registos de presença", "acao": "Programar formação complementar e mentoria interna."}, {"codigo": "3.4", "campo": "Formação e capacitação", "designacao": "Grau de satisfação dos participantes nas ações de formação", "tipo": "Qualidade percebida", "unidade": "Percentagem", "numerador": "Número de participantes com avaliação ≥ satisfeito", "denominador": "Número de respostas válidas", "formula": "N.º de participantes com avaliação ≥ satisfeito / N.º de respostas válidas × 100", "linha_base": "A apurar", "meta2026": "≥ 80%", "meta2027": "≥ 85%", "meta2026_num": 0.8, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Questionário de avaliação da formação", "periodicidade": "Por ação formativa", "responsavel": "DEP e Grupo SIE", "evidencia": "Relatório de avaliação da formação", "acao": "Rever conteúdos, metodologia pedagógica e adequação aos contextos clínicos."}, {"codigo": "3.5", "campo": "Formação e capacitação", "designacao": "Número de materiais curtos de apoio prático produzidos", "tipo": "Estrutura/processo", "unidade": "Número", "numerador": "Número de materiais produzidos", "denominador": "Não aplicável", "formula": "Contagem simples", "linha_base": "A apurar", "meta2026": "≥ 4 materiais/ano", "meta2027": "≥ 4 materiais/ano", "meta2026_num": 4, "meta2027_num": 4, "sentido": ">=", "fonte": "Repositório documental, intranet ou plataforma de formação", "periodicidade": "Anual", "responsavel": "Grupo SIE", "evidencia": "Materiais publicados ou disseminados", "acao": "Priorizar temas com maior erro documental e divulgar junto dos enfermeiros gestores."}, {"codigo": "4.1", "campo": "Gestão de funcionalidades", "designacao": "Formulário de recolha contínua de necessidades das equipas criado e aprovado", "tipo": "Estrutura", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "Não existente ou a confirmar", "meta2026": "Sim, até 30/06/2026", "meta2027": "Formulário ativo e revisto, se necessário", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Formulário aprovado e plataforma institucional", "periodicidade": "Anual", "responsavel": "Grupo SIE", "evidencia": "Formulário publicado e circuito aprovado", "acao": "Divulgar formulário, simplificar preenchimento e integrar no circuito de comunicação institucional."}, {"codigo": "4.2", "campo": "Gestão de funcionalidades", "designacao": "Percentagem de propostas encaminhadas para serviços informáticos/SPMS", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de propostas encaminhadas", "denominador": "Número de propostas priorizadas como viáveis", "formula": "N.º de propostas encaminhadas / N.º de propostas viáveis × 100", "linha_base": "A apurar", "meta2026": "≥ 80%", "meta2027": "≥ 90%", "meta2026_num": 0.8, "meta2027_num": 0.9, "sentido": ">=", "fonte": "Registo de pedidos, atas e plataforma de suporte", "periodicidade": "Trimestral", "responsavel": "Grupo SIE e serviços informáticos", "evidencia": "Pedido formal registado", "acao": "Rever circuito de validação e criar lista de pendentes priorizada."}, {"codigo": "4.3", "campo": "Gestão de funcionalidades", "designacao": "Tempo médio de resposta às necessidades submetidas", "tipo": "Eficiência", "unidade": "Dias", "numerador": "Soma dos dias entre submissão e resposta", "denominador": "Número de pedidos respondidos", "formula": "Soma dos dias entre submissão e resposta / N.º de pedidos respondidos", "linha_base": "A apurar", "meta2026": "≤ 30 dias", "meta2027": "≤ 20 dias", "meta2026_num": 30, "meta2027_num": 20, "sentido": "<=", "fonte": "Formulário de necessidades e registo de pedidos", "periodicidade": "Trimestral", "responsavel": "Grupo SIE e serviços informáticos", "evidencia": "Listagem de pedidos com datas", "acao": "Definir níveis de prioridade e tempos máximos por tipo de pedido."}, {"codigo": "4.4", "campo": "Gestão de funcionalidades", "designacao": "Número de reuniões com enfermeiros gestores ou elos SIE", "tipo": "Processo", "unidade": "Número", "numerador": "Número de reuniões realizadas", "denominador": "Não aplicável", "formula": "Contagem simples", "linha_base": "A apurar", "meta2026": "≥ 4 reuniões/ano", "meta2027": "≥ 4 reuniões/ano", "meta2026_num": 4, "meta2027_num": 4, "sentido": ">=", "fonte": "Atas, convocatórias e listas de presença", "periodicidade": "Trimestral", "responsavel": "Grupo SIE", "evidencia": "Ata ou memorando de reunião", "acao": "Agendar reuniões fixas e definir plano de seguimento das decisões."}, {"codigo": "5.1", "campo": "Governação do registo de medicamentos", "designacao": "Taxa de conformidade do registo terapêutico/medicação", "tipo": "Qualidade/segurança", "unidade": "Percentagem", "numerador": "Número de registos conformes", "denominador": "Número total de registos auditados", "formula": "N.º de registos conformes / N.º de registos auditados × 100", "linha_base": "A apurar na primeira auditoria dirigida", "meta2026": "≥ 75% — recomendação técnica", "meta2027": "≥ 85%", "meta2026_num": 0.75, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Auditoria dirigida ao registo terapêutico/medicação", "periodicidade": "Semestral", "responsavel": "Grupo SIE, CQS, gestão de risco e enfermeiros gestores", "evidencia": "Relatório de auditoria", "acao": "Rever norma, realizar formação dirigida e repetir auditoria nos serviços com menor conformidade."}, {"codigo": "5.2", "campo": "Governação do registo de medicamentos", "designacao": "Norma ou orientação sobre registo da medicação aprovada", "tipo": "Estrutura", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 31/12/2026", "meta2027": "Revista ou validada, se aplicável", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Norma, orientação ou procedimento aprovado", "periodicidade": "Anual", "responsavel": "Grupo SIE, CQS, gestão de risco e Direção de Enfermagem", "evidencia": "Documento aprovado", "acao": "Divulgar norma, integrar em formação e auditar cumprimento."}, {"codigo": "6.1", "campo": "Monitorização dos dados", "designacao": "Programa de auditorias aos registos de enfermagem aprovado", "tipo": "Estrutura", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 30/06/2026", "meta2027": "Sim, atualizado anualmente", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Programa de auditorias aprovado", "periodicidade": "Anual", "responsavel": "Grupo SIE e PQCE", "evidencia": "Programa aprovado", "acao": "Submeter programa revisto e garantir validação pela estrutura competente."}, {"codigo": "6.2", "campo": "Monitorização dos dados", "designacao": "Taxa de execução das auditorias planeadas", "tipo": "Processo", "unidade": "Percentagem", "numerador": "Número de auditorias realizadas", "denominador": "Número de auditorias planeadas", "formula": "N.º de auditorias realizadas / N.º de auditorias planeadas × 100", "linha_base": "A apurar", "meta2026": "≥ 80%", "meta2027": "≥ 90%", "meta2026_num": 0.8, "meta2027_num": 0.9, "sentido": ">=", "fonte": "Programa de auditorias e relatórios de auditoria", "periodicidade": "Semestral", "responsavel": "Grupo SIE e PQCE", "evidencia": "Relatórios de auditoria emitidos", "acao": "Recalendarizar auditorias em atraso e reforçar equipa auditora."}, {"codigo": "6.3", "campo": "Monitorização dos dados", "designacao": "Percentagem de serviços com dashboard ou relatório de resultados emitido", "tipo": "Resultado", "unidade": "Percentagem", "numerador": "Número de serviços com relatório/dashboard emitido", "denominador": "Número de serviços auditados", "formula": "N.º de serviços com relatório ou dashboard / N.º de serviços auditados × 100", "linha_base": "A apurar", "meta2026": "100%", "meta2027": "100%", "meta2026_num": 1.0, "meta2027_num": 1.0, "sentido": ">=", "fonte": "Relatórios, dashboards e registo de envio", "periodicidade": "Semestral", "responsavel": "Grupo SIE", "evidencia": "Relatório enviado ou dashboard disponibilizado", "acao": "Criar circuito obrigatório de devolução e confirmação de receção/análise."}, {"codigo": "6.4", "campo": "Monitorização dos dados", "designacao": "Percentagem de serviços com reunião de feedback realizada", "tipo": "Resultado/processo", "unidade": "Percentagem", "numerador": "Número de serviços com reunião de feedback", "denominador": "Número de serviços auditados", "formula": "N.º de serviços com reunião de feedback / N.º de serviços auditados × 100", "linha_base": "A apurar", "meta2026": "≥ 80%", "meta2027": "≥ 90%", "meta2026_num": 0.8, "meta2027_num": 0.9, "sentido": ">=", "fonte": "Atas, listas de presença e relatórios", "periodicidade": "Semestral", "responsavel": "Grupo SIE e enfermeiros gestores", "evidencia": "Ata ou registo de reunião", "acao": "Agendar feedback logo após auditoria e exigir plano de melhoria quando aplicável."}, {"codigo": "7.1", "campo": "Indicadores sensíveis aos cuidados", "designacao": "Painel mínimo de indicadores sensíveis aos cuidados aprovado", "tipo": "Estrutura", "unidade": "Binário", "numerador": "Não aplicável", "denominador": "Não aplicável", "formula": "Sim/Não", "linha_base": "A apurar", "meta2026": "Sim, até 31/12/2026", "meta2027": "Painel revisto e atualizado, se aplicável", "meta2026_num": 1, "meta2027_num": 1, "sentido": "Binário", "fonte": "Documento do painel mínimo aprovado", "periodicidade": "Anual", "responsavel": "Grupo SIE, PQCE, CQS e Direção de Enfermagem", "evidencia": "Documento aprovado", "acao": "Validar indicadores prioritários e alinhar com dados disponíveis nos SIE."}, {"codigo": "7.2", "campo": "Indicadores sensíveis aos cuidados", "designacao": "Percentagem de indicadores com dados disponíveis", "tipo": "Resultado", "unidade": "Percentagem", "numerador": "Número de indicadores operacionalizados com dados disponíveis", "denominador": "Número total de indicadores definidos", "formula": "N.º de indicadores operacionalizados / N.º de indicadores definidos × 100", "linha_base": "A apurar", "meta2026": "≥ 80%", "meta2027": "≥ 90%", "meta2026_num": 0.8, "meta2027_num": 0.9, "sentido": ">=", "fonte": "SIE, BI, dashboards e extrações de dados", "periodicidade": "Semestral", "responsavel": "Grupo SIE, serviços informáticos e CQS", "evidencia": "Dashboard ou relatório de extração", "acao": "Rever parametrizações, clarificar dados de origem e corrigir lacunas de registo."}, {"codigo": "7.3", "campo": "Indicadores sensíveis aos cuidados", "designacao": "Percentagem de indicadores com ficha técnica aprovada", "tipo": "Estrutura/qualidade", "unidade": "Percentagem", "numerador": "Número de indicadores com ficha técnica aprovada", "denominador": "Número total de indicadores definidos", "formula": "N.º de indicadores com ficha técnica / N.º de indicadores definidos × 100", "linha_base": "A apurar", "meta2026": "100%", "meta2027": "100%, com revisão anual", "meta2026_num": 1.0, "meta2027_num": 1.0, "sentido": ">=", "fonte": "Repositório de fichas técnicas", "periodicidade": "Anual", "responsavel": "Grupo SIE, PQCE e CQS", "evidencia": "Fichas técnicas aprovadas", "acao": "Criar modelo único de ficha técnica e validar todos os indicadores antes da sua monitorização."}, {"codigo": "7.4", "campo": "Indicadores sensíveis aos cuidados", "designacao": "Percentagem de serviços com evidência de análise do painel de indicadores", "tipo": "Resultado/processo", "unidade": "Percentagem", "numerador": "Número de serviços com evidência de análise", "denominador": "Número de serviços com acesso ao painel", "formula": "N.º de serviços com evidência de análise / N.º de serviços com acesso ao painel × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "≥ 85%", "meta2026_num": 0.7, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Atas de reunião, planos de melhoria, registos de acesso e relatórios", "periodicidade": "Semestral", "responsavel": "Enfermeiros gestores, Grupo SIE e Direção de Enfermagem", "evidencia": "Ata, plano de melhoria ou registo de análise", "acao": "Integrar análise dos indicadores nas reuniões de serviço e nos planos locais de melhoria."}, {"codigo": "A", "campo": "Indicadores complementares", "designacao": "Taxa global de implementação das ações do Plano SIE", "tipo": "Processo/resultado", "unidade": "Percentagem", "numerador": "Número de ações concluídas", "denominador": "Número de ações planeadas", "formula": "N.º de ações concluídas / N.º de ações planeadas × 100", "linha_base": "0% no início do plano", "meta2026": "≥ 70% das ações previstas para 2026", "meta2027": "≥ 85% das ações totais do biénio", "meta2026_num": 0.7, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Matriz de acompanhamento do plano", "periodicidade": "Trimestral", "responsavel": "Coordenação SIE", "evidencia": "Quadro de execução atualizado", "acao": "Rever cronograma, dependências e recursos necessários."}, {"codigo": "B", "campo": "Indicadores complementares", "designacao": "Taxa de implementação das ações corretivas após auditoria", "tipo": "Resultado/qualidade", "unidade": "Percentagem", "numerador": "Número de ações corretivas implementadas", "denominador": "Número de ações corretivas definidas", "formula": "N.º de ações corretivas implementadas / N.º de ações corretivas definidas × 100", "linha_base": "A apurar", "meta2026": "≥ 70%", "meta2027": "≥ 85%", "meta2026_num": 0.7, "meta2027_num": 0.85, "sentido": ">=", "fonte": "Planos de melhoria e relatórios de seguimento", "periodicidade": "Semestral", "responsavel": "Enfermeiros gestores, Grupo SIE e PQCE", "evidencia": "Plano de melhoria atualizado", "acao": "Definir responsáveis, prazos e reavaliação obrigatória."}, {"codigo": "C", "campo": "Indicadores complementares", "designacao": "Variação da conformidade documental após formação", "tipo": "Resultado/impacto intermédio", "unidade": "Pontos percentuais", "numerador": "Taxa de conformidade pós-formação menos taxa de conformidade pré-formação", "denominador": "Não aplicável", "formula": "Taxa de conformidade pós-formação − taxa de conformidade pré-formação", "linha_base": "Resultado da auditoria pré-formação", "meta2026": "+10 pontos percentuais", "meta2027": "+15 pontos percentuais", "meta2026_num": 10, "meta2027_num": 15, "sentido": ">=", "fonte": "Auditorias pré e pós-formação", "periodicidade": "Após ciclos formativos", "responsavel": "Grupo SIE, DEP e PQCE", "evidencia": "Relatório comparativo", "acao": "Reforçar formação prática, supervisão local e feedback individualizado."}];
+const STORAGE_KEY = "sie_indicadores_medicoes_v1";
+let medicoes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+const $ = id => document.getElementById(id);
+const campos = [...new Set(INDICADORES.map(i => i.campo))].sort();
+
+function pct(v) { return (v*100).toFixed(1).replace(".", ",") + "%"; }
+function num(v) { if(v === "" || v === null || v === undefined || Number.isNaN(Number(v))) return ""; return Number(v).toLocaleString("pt-PT", { maximumFractionDigits: 2 }); }
+function indicator(codigo) { return INDICADORES.find(i => i.codigo === codigo); }
+
+function calcResultado(ind, n, d, manual) {
+  if(!ind) return null;
+  if(ind.unidade === "Percentagem") {
+    if(d && Number(d) !== 0 && n !== "") return Number(n) / Number(d);
+    return null;
+  }
+  if(ind.unidade === "Número") return n === "" ? null : Number(n);
+  if(ind.unidade === "Dias") {
+    if(d && Number(d) !== 0 && n !== "") return Number(n) / Number(d);
+    return n === "" ? null : Number(n);
+  }
+  if(ind.unidade === "Binário") {
+    const m = String(manual || "").trim().toLowerCase();
+    if(["sim","s","1","yes"].includes(m)) return 1;
+    if(["não","nao","n","0","no"].includes(m)) return 0;
+    return null;
+  }
+  if(ind.unidade === "Pontos percentuais") return manual === "" ? null : Number(String(manual).replace(",", "."));
+  return null;
+}
+
+function meta(ind, ano) {
+  return Number(ano) === 2027 ? ind.meta2027_num : ind.meta2026_num;
+}
+
+function avaliar(ind, ano, resultado) {
+  if(resultado === null || resultado === "" || Number.isNaN(Number(resultado))) return "Sem dados";
+  const m = meta(ind, ano);
+  if(ind.sentido === ">=") return Number(resultado) >= Number(m) ? "Cumpre" : "Não cumpre";
+  if(ind.sentido === "<=") return Number(resultado) <= Number(m) ? "Cumpre" : "Não cumpre";
+  if(ind.sentido === "Binário") return Number(resultado) === 1 ? "Cumpre" : "Não cumpre";
+  return "Verificar";
+}
+
+function displayResultado(ind, resultado) {
+  if(resultado === null || resultado === "" || Number.isNaN(Number(resultado))) return "";
+  if(ind.unidade === "Percentagem") return pct(resultado);
+  if(ind.unidade === "Binário") return Number(resultado) === 1 ? "Sim" : "Não";
+  if(ind.unidade === "Pontos percentuais") return num(resultado) + " p.p.";
+  if(ind.unidade === "Dias") return num(resultado) + " dias";
+  return num(resultado);
+}
+
+function displayMeta(ind, ano) {
+  return Number(ano) === 2027 ? ind.meta2027 : ind.meta2026;
+}
+
+function statusBadge(status) {
+  const cls = status === "Cumpre" ? "ok" : status === "Não cumpre" ? "bad" : status === "Sem dados" ? "warn" : "neutral";
+  return `<span class="badge ${cls}">${status}</span>`;
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(medicoes));
+}
+
+function populateSelects() {
+  $("codigo").innerHTML = INDICADORES.map(i => `<option value="${i.codigo}">${i.codigo} — ${i.designacao}</option>`).join("");
+  const opts = campos.map(c => `<option value="${c}">${c}</option>`).join("");
+  $("filterCampoCatalogo").innerHTML += opts;
+}
+
+function updatePreview() {
+  const ind = indicator($("codigo").value);
+  const res = calcResultado(ind, $("numerador").value, $("denominador").value, $("manual").value);
+  const est = avaliar(ind, $("ano").value, res);
+  $("calcPreview").innerHTML = `
+    <strong>${ind.codigo} — ${ind.designacao}</strong><br>
+    <span class="small">Unidade: ${ind.unidade} | Periodicidade: ${ind.periodicidade} | Responsável: ${ind.responsavel}</span><br>
+    <strong>Fórmula:</strong> ${ind.formula}<br>
+    <strong>Meta ${$("ano").value}:</strong> ${displayMeta(ind, $("ano").value)} |
+    <strong>Resultado calculado:</strong> ${displayResultado(ind, res) || "sem dados"} |
+    <strong>Estado:</strong> ${statusBadge(est)}
+    <div class="details">
+      <div><strong>Fonte de dados prevista</strong><br>${ind.fonte}</div>
+      <div><strong>Ação corretiva recomendada</strong><br>${ind.acao}</div>
+    </div>`;
+}
+
+function renderKPIs() {
+  const avaliaveis = medicoes.filter(m => m.estado !== "Sem dados");
+  const ok = medicoes.filter(m => m.estado === "Cumpre").length;
+  const bad = medicoes.filter(m => m.estado === "Não cumpre").length;
+  $("kpiTotal").textContent = INDICADORES.length;
+  $("kpiMed").textContent = medicoes.length;
+  $("kpiOk").textContent = ok;
+  $("kpiBad").textContent = bad;
+  $("kpiRate").textContent = avaliaveis.length ? pct(ok / avaliaveis.length) : "0%";
+}
+
+function renderDashboard() {
+  const rows = campos.map(c => {
+    const inds = INDICADORES.filter(i => i.campo === c).length;
+    const meds = medicoes.filter(m => m.campo === c);
+    const ok = meds.filter(m => m.estado === "Cumpre").length;
+    const bad = meds.filter(m => m.estado === "Não cumpre").length;
+    const sem = meds.filter(m => m.estado === "Sem dados").length;
+    const rate = (ok+bad) ? pct(ok/(ok+bad)) : "—";
+    return `<tr><td>${c}</td><td>${inds}</td><td>${meds.length}</td><td>${ok}</td><td>${bad}</td><td>${sem}</td><td>${rate}</td></tr>`;
+  }).join("");
+  $("dashTable").innerHTML = `<thead><tr><th>Campo</th><th>Indicadores</th><th>Medições</th><th>Dentro da meta</th><th>Fora da meta</th><th>Sem dados</th><th>Taxa de cumprimento</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderCatalogo() {
+  const q = $("searchCatalogo").value.toLowerCase();
+  const campo = $("filterCampoCatalogo").value;
+  const data = INDICADORES.filter(i => (!campo || i.campo === campo) && JSON.stringify(i).toLowerCase().includes(q));
+  $("catalogoTable").innerHTML = `<thead><tr><th>Código</th><th>Campo</th><th>Designação</th><th>Unidade</th><th>Fórmula</th><th>Meta 2026</th><th>Meta 2027</th><th>Periodicidade</th><th>Responsável</th><th>Fonte</th></tr></thead>
+  <tbody>${data.map(i => `<tr><td>${i.codigo}</td><td>${i.campo}</td><td><strong>${i.designacao}</strong></td><td>${i.unidade}</td><td>${i.formula}</td><td>${i.meta2026}</td><td>${i.meta2027}</td><td>${i.periodicidade}</td><td>${i.responsavel}</td><td>${i.fonte}</td></tr>`).join("")}</tbody>`;
+}
+
+function renderMedicoes() {
+  const q = $("searchMed").value.toLowerCase();
+  const ano = $("filterAno").value;
+  const estado = $("filterEstado").value;
+  const data = medicoes.filter(m => (!ano || String(m.ano) === ano) && (!estado || m.estado === estado) && JSON.stringify(m).toLowerCase().includes(q));
+  $("medTable").innerHTML = `<thead><tr><th>ID</th><th>Data</th><th>Indicador</th><th>Campo</th><th>Ano</th><th>Período</th><th>Serviço</th><th>Resultado</th><th>Meta</th><th>Estado</th><th>Evidência</th><th>Observações</th><th>Ações</th></tr></thead>
+  <tbody>${data.map(m => `<tr><td>${m.id}</td><td>${m.data}</td><td><strong>${m.codigo}</strong> — ${m.designacao}</td><td>${m.campo}</td><td>${m.ano}</td><td>${m.periodo}</td><td>${m.servico || ""}</td><td>${m.resultadoFmt}</td><td>${m.metaFmt}</td><td>${statusBadge(m.estado)}</td><td>${m.fonteEvidencia || ""}</td><td>${m.obs || ""}</td><td><button class="danger" onclick="deleteMed('${m.id}')">Apagar</button></td></tr>`).join("")}</tbody>`;
+}
+
+function renderAcoes() {
+  const non = medicoes.filter(m => m.estado === "Não cumpre");
+  $("acoesTable").innerHTML = `<thead><tr><th>ID medição</th><th>Indicador</th><th>Campo</th><th>Desvio</th><th>Ação corretiva recomendada</th><th>Responsável técnico</th><th>Evidência esperada</th></tr></thead>
+  <tbody>${non.map(m => {
+    const ind = indicator(m.codigo);
+    return `<tr><td>${m.id}</td><td><strong>${m.codigo}</strong> — ${m.designacao}</td><td>${m.campo}</td><td>Resultado: ${m.resultadoFmt} | Meta: ${m.metaFmt}</td><td>${ind.acao}</td><td>${ind.responsavel}</td><td>${ind.evidencia}</td></tr>`;
+  }).join("")}</tbody>`;
+}
+
+function renderAll() {
+  renderKPIs(); renderDashboard(); renderCatalogo(); renderMedicoes(); renderAcoes(); updatePreview();
+}
+
+function deleteMed(id) {
+  medicoes = medicoes.filter(m => m.id !== id);
+  save(); renderAll();
+}
+
+function toCSV(rows) {
+  return rows.map(r => r.map(v => `"${String(v ?? "").replaceAll('"','""')}"`).join(";")).join("\n");
+}
+function download(filename, content) {
+  const blob = new Blob([content], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+  t.classList.add("active"); $(t.dataset.tab).classList.add("active");
+}));
+
+["codigo","ano","numerador","denominador","manual"].forEach(id => $(id).addEventListener("input", updatePreview));
+$("measurementForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ind = indicator($("codigo").value);
+  const res = calcResultado(ind, $("numerador").value, $("denominador").value, $("manual").value);
+  const estado = avaliar(ind, $("ano").value, res);
+  const id = "MED-" + new Date().toISOString().replace(/[-:.TZ]/g,"").slice(0,14);
+  medicoes.push({
+    id, data:new Date().toLocaleDateString("pt-PT"), codigo:ind.codigo, designacao:ind.designacao, campo:ind.campo,
+    unidade:ind.unidade, ano:$("ano").value, periodo:$("periodo").value, servico:$("servico").value,
+    numerador:$("numerador").value, denominador:$("denominador").value, manual:$("manual").value,
+    resultado:res, resultadoFmt:displayResultado(ind,res), metaFmt:displayMeta(ind,$("ano").value), estado,
+    fonteEvidencia:$("fonteEvidencia").value, obs:$("obs").value
+  });
+  save(); renderAll(); e.target.reset(); $("ano").value="2026"; updatePreview();
+});
+$("clearForm").addEventListener("click", () => { $("measurementForm").reset(); $("ano").value="2026"; updatePreview(); });
+$("searchCatalogo").addEventListener("input", renderCatalogo);
+$("filterCampoCatalogo").addEventListener("change", renderCatalogo);
+$("searchMed").addEventListener("input", renderMedicoes);
+$("filterAno").addEventListener("change", renderMedicoes);
+$("filterEstado").addEventListener("change", renderMedicoes);
+$("clearAll").addEventListener("click", () => { if(confirm("Apagar todas as medições guardadas neste navegador?")) { medicoes=[]; save(); renderAll(); } });
+$("exportCatalogo").addEventListener("click", () => {
+  const header = ["Código","Campo","Designação","Tipo","Unidade","Numerador","Denominador","Fórmula","Meta 2026","Meta 2027","Fonte","Periodicidade","Responsável","Evidência","Ação corretiva"];
+  const rows = INDICADORES.map(i => [i.codigo,i.campo,i.designacao,i.tipo,i.unidade,i.numerador,i.denominador,i.formula,i.meta2026,i.meta2027,i.fonte,i.periodicidade,i.responsavel,i.evidencia,i.acao]);
+  download("catalogo_indicadores_sie.csv", toCSV([header,...rows]));
+});
+$("exportMed").addEventListener("click", () => {
+  const header = ["ID","Data","Código","Designação","Campo","Unidade","Ano","Período","Serviço","Numerador","Denominador","Manual","Resultado","Meta","Estado","Evidência","Observações"];
+  const rows = medicoes.map(m => [m.id,m.data,m.codigo,m.designacao,m.campo,m.unidade,m.ano,m.periodo,m.servico,m.numerador,m.denominador,m.manual,m.resultadoFmt,m.metaFmt,m.estado,m.fonteEvidencia,m.obs]);
+  download("medicoes_indicadores_sie.csv", toCSV([header,...rows]));
+});
+
+populateSelects();
+renderAll();
+</script>
+</body>
+</html>
